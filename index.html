@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Heart-Healthy Diet Website</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f7fa;color:#1a1a2e}
+header{background:#1e3a5f;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{font-size:20px}
+nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:52px;z-index:9}
+nav button{flex:1;min-width:90px;padding:10px 6px;border:none;background:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+nav button.active{color:#1e3a5f;font-weight:700;border-bottom:3px solid #1e3a5f}
+.page{display:none;padding:12px 12px 90px}
+.page.active{display:block}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat{text-align:center;flex:1}
+.stat .val{font-size:24px;font-weight:700;color:#1e3a5f}
+.stat .lbl{font-size:11px;color:#888;text-transform:uppercase}
+.score{font-size:32px;font-weight:800}
+.green{color:#2e7d32}.amber{color:#f9a825}.red{color:#c62828}
+.barwrap{height:10px;background:#eee;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar{height:100%;background:#1e3a5f;transition:width .3s}
+.target{display:flex;align-items:center;gap:8px;margin-top:8px}
+.target input{width:70px;padding:6px;border:1px solid #ddd;border-radius:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.tab{padding:8px 12px;border-radius:20px;background:#eef2f7;white-space:nowrap;font-size:13px;cursor:pointer;border:none}
+.tab.active{background:#1e3a5f;color:#fff}
+.food{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+.food:last-child{border-bottom:none}
+.food .name{font-size:14px;font-weight:500}
+.food .cal{font-size:12px;color:#888}
+.food .ctrl{display:flex;align-items:center;gap:8px}
+.food .ctrl button{width:32px;height:32px;border-radius:50%;border:none;background:#1e3a5f;color:#fff;font-size:18px;cursor:pointer}
+.food .ctrl .count{min-width:20px;text-align:center;font-weight:600}
+.avoid .name{color:#c62828}
+.hist{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px}
+.hist .b{flex:1;background:#1e3a5f;border-radius:4px 4px 0 0;position:relative;min-height:4px}
+.hist .b span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:9px;color:#888}
+.datepick{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px}
+.daynav{display:flex;gap:6px;margin-bottom:8px}
+.daynav button{flex:1;padding:8px;border:none;border-radius:6px;background:#eef2f7;cursor:pointer;font-size:12px}
+.daynav button.active{background:#1e3a5f;color:#fff}
+h2{color:#1e3a5f;margin:12px 0 6px}
+ul{margin:4px 0 8px 18px}
+li{margin:2px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+td,th{border:1px solid #ddd;padding:5px}
+th{background:#eef2f7}
+</style>
+</head>
+<body>
+<header><h1>Heart-Healthy Diet</h1></header>
+<nav>
+<button class="active" onclick="show('tracker')">Tracker</button>
+<button onclick="show('plan')">7-Day Plan</button>
+<button onclick="show('foods')">Food List</button>
+<button onclick="show('shop')">Shopping</button>
+<button onclick="show('tips')">Tips</button>
+</nav>
+
+<div id="tracker" class="page active">
+  <div class="card">
+    <div class="row">
+      <div class="stat"><div class="val" id="totalCal">0</div><div class="lbl">Calories today</div></div>
+      <div class="stat"><div class="val score" id="score">0</div><div class="lbl">Score /100</div></div>
+    </div>
+    <div class="barwrap"><div class="bar" id="calBar" style="width:0%"></div></div>
+    <div class="target">Daily target (kcal): <input type="number" id="target" value="1800"></div>
+  </div>
+  <input type="date" class="datepick" id="datepick">
+  <div class="daynav" id="daynav"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="card" id="foodlist"></div>
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:6px">7-Day Score History</div>
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+
+<div id="plan" class="page">
+  <div class="card">
+    <h2>7-Day Meal Plan</h2>
+    <table>
+    <tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Snack</th><th>Dinner</th></tr>
+    <tr><td>1</td><td>Boiled plantain + veg sauce</td><td>Oat swallow + okro soup + grilled fish</td><td>Cucumber/carrot</td><td>Fish pepper soup</td></tr>
+    <tr><td>2</td><td>Moimoi + Quaker Oats skimmed milk</td><td>Small rice + veg + skinless chicken</td><td>Walnuts</td><td>Plantain + garden egg sauce</td></tr>
+    <tr><td>3</td><td>Wheat bread + egg white + fish + Lipton tea</td><td>Wheat swallow + veg soup + snail</td><td>Garden egg + lime</td><td>Chicken pepper soup</td></tr>
+    <tr><td>4</td><td>Oats + skimmed milk + banana</td><td>Plantain &amp; beans porridge</td><td>Carrot/cucumber</td><td>Barbecued fish + steamed veg</td></tr>
+    <tr><td>5</td><td>Moimoi + pap (no sugar)</td><td>Oat swallow + egusi + fish</td><td>Pawpaw/watermelon</td><td>Plantain + veg sauce</td></tr>
+    <tr><td>6</td><td>Wheat bread + egg white + Lipton tea</td><td>Little rice + beans + veg + grilled fish</td><td>Walnuts + cucumber</td><td>Seafood pepper soup</td></tr>
+    <tr><td>7</td><td>Quaker Oats + skimmed milk</td><td>Wheat swallow + okro soup + skinless chicken</td><td>Lemon water + carrot</td><td>Plantain + garden egg sauce + egg white</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="foods" class="page">
+  <div class="card">
+    <h2>Plantain &amp; Carbs</h2><ul><li>Boiled plantain</li><li>Roasted plantain (boli)</li><li>Oat flour swallow</li><li>Wheat swallow (moderate)</li><li>Wheat bread</li><li>Rice (small)</li><li>Quaker Oats</li><li>Pap/Ogi (no sugar)</li><li>Moimoi</li><li>Beans</li><li>Plantain &amp; beans porridge</li></ul>
+    <h2>Soups &amp; Sauces</h2><ul><li>Okro soup</li><li>Vegetable soup</li><li>Egusi soup (small)</li><li>Garden egg sauce</li><li>Fish/Chicken/Seafood pepper soup</li><li>Barbecued fish</li></ul>
+    <h2>Protein</h2><ul><li>Grilled fish (mackerel, tilapia, titus, sardines)</li><li>Snail</li><li>Chicken without skin</li><li>Turkey without skin</li><li>Prawns/seafood</li><li>Egg whites</li></ul>
+    <h2>Fruit &amp; Veg</h2><ul><li>Carrot, cucumber, garden egg, lime, lemon</li><li>Pawpaw, watermelon, banana, apple, orange, avocado (small)</li><li>Ugu, spinach, bitterleaf, ewedu, cabbage, green beans, tomato</li><li>Walnuts (small handful)</li></ul>
+    <h2>Drinks</h2><ul><li>Skimmed milk (Marvel/Dano Slim)</li><li>Lipton tea (no sugar)</li><li>Zobo (no sugar)</li><li>Green tea</li><li>Water</li></ul>
+    <h2 class="avoid">Avoid</h2><ul class="avoid"><li>Soft drinks, honey, sugar</li><li>Red meat, ponmo</li><li>Fried foods, margarine</li><li>Alcohol</li></ul>
+  </div>
+</div>
+
+<div id="shop" class="page">
+  <div class="card">
+    <h2>Supermarket Shopping List</h2>
+    <ul>
+    <li><b>Grains/carbs:</b> plantain, oat flour, wheat flour/swallow, wheat bread, Quaker Oats, small bag rice</li>
+    <li><b>Proteins:</b> fresh fish, snail, skinless chicken, seafood, eggs, beans</li>
+    <li><b>Dairy:</b> Marvel or Dano Slim skimmed milk</li>
+    <li><b>Veg/fruit:</b> carrot, cucumber, garden egg, lime, lemon, okro, green veg, tomatoes, onions, pawpaw, banana, watermelon</li>
+    <li><b>Other:</b> walnuts, Lipton tea, egusi (small), pepper soup spice, garlic, ginger, green tea, zobo leaves</li>
+    </ul>
+  </div>
+</div>
+
+<div id="tips" class="page">
+  <div class="card">
+    <h2>Tips for BP &amp; Cholesterol</h2>
+    <ul>
+    <li>Cut salt and seasoning cubes (Maggi). Use garlic, ginger, onions, thyme, uziza.</li>
+    <li>Use little oil; boil, grill, or steam instead of frying.</li>
+    <li>Small portions of swallow/rice/bread; fill plate with vegetables.</li>
+    <li>Avoid red meat, ponmo, fried foods, margarine, sugar, alcohol, honey, soft drinks.</li>
+    <li>Confirm portions with your doctor or dietitian.</li>
+    </ul>
+    <p><i>Calorie values are rough estimates.</i></p>
+  </div>
+</div>
+
+<script>
+const foods = [
+ {id:'plantain_boiled',g:'Plantain & Carbs',n:'Boiled plantain',c:120},
+ {id:'plantain_roasted',g:'Plantain & Carbs',n:'Roasted plantain (boli)',c:180},
+ {id:'oat_flour_swallow',g:'Plantain & Carbs',n:'Oat flour swallow (1 wrap)',c:150},
+ {id:'wheat_swallow',g:'Plantain & Carbs',n:'Wheat swallow (1 wrap)',c:170},
+ {id:'wheat_bread',g:'Plantain & Carbs',n:'Wheat bread (2 slices)',c:140},
+ {id:'rice_small',g:'Plantain & Carbs',n:'Rice (small portion)',c:130},
+ {id:'quaker_oats',g:'Plantain & Carbs',n:'Quaker Oats (1 cup)',c:150},
+ {id:'pap_ogi',g:'Plantain & Carbs',n:'Pap/Ogi (no sugar)',c:120},
+ {id:'moimoi',g:'Plantain & Carbs',n:'Moimoi (1 wrap)',c:180},
+ {id:'beans',g:'Plantain & Carbs',n:'Beans (1 cup)',c:230},
+ {id:'plantain_beans',g:'Plantain & Carbs',n:'Plantain & beans porridge',c:260},
+ {id:'okro_soup',g:'Soups & Sauces',n:'Okro soup (1 bowl, little oil)',c:120},
+ {id:'vegetable_soup',g:'Soups & Sauces',n:'Vegetable soup (1 bowl)',c:110},
+ {id:'egusi_soup',g:'Soups & Sauces',n:'Egusi soup (small egusi, veg)',c:160},
+ {id:'garden_egg_sauce',g:'Soups & Sauces',n:'Garden egg sauce',c:90},
+ {id:'pepper_soup_fish',g:'Soups & Sauces',n:'Fish pepper soup',c:150},
+ {id:'pepper_soup_chicken',g:'Soups & Sauces',n:'Chicken pepper soup (skinless)',c:170},
+ {id:'pepper_soup_seafood',g:'Soups & Sauces',n:'Seafood pepper soup',c:160},
+ {id:'barbecued_fish',g:'Soups & Sauces',n:'Barbecued fish',c:200},
+ {id:'fish_grilled',g:'Protein',n:'Grilled fish (mackerel/tilapia)',c:180},
+ {id:'snail',g:'Protein',n:'Snail (1 medium)',c:90},
+ {id:'chicken_skinless',g:'Protein',n:'Chicken without skin (100g)',c:165},
+ {id:'turkey_skinless',g:'Protein',n:'Turkey without skin (100g)',c:135},
+ {id:'seafood_prawns',g:'Protein',n:'Prawns (100g)',c:99},
+ {id:'egg_white',g:'Protein',n:'Egg white (1)',c:17},
+ {id:'fish_titus',g:'Protein',n:'Mackerel (titus) (100g)',c:205},
+ {id:'sardines',g:'Protein',n:'Sardines (100g)',c:208},
+ {id:'carrot',g:'Fruit & Veg',n:'Carrot',c:25},
+ {id:'cucumber',g:'Fruit & Veg',n:'Cucumber',c:16},
+ {id:'walnut',g:'Fruit & Veg',n:'Walnuts (small handful)',c:185},
+ {id:'garden_egg',g:'Fruit & Veg',n:'Garden egg',c:25},
+ {id:'lime',g:'Fruit & Veg',n:'Lime',c:20},
+ {id:'lemon',g:'Fruit & Veg',n:'Lemon',c:17},
+ {id:'pawpaw',g:'Fruit & Veg',n:'Pawpaw slices',c:43},
+ {id:'watermelon',g:'Fruit & Veg',n:'Watermelon slices',c:30},
+ {id:'banana',g:'Fruit & Veg',n:'Banana',c:89},
+ {id:'apple',g:'Fruit & Veg',n:'Apple',c:52},
+ {id:'orange',g:'Fruit & Veg',n:'Orange',c:47},
+ {id:'avocado_small',g:'Fruit & Veg',n:'Avocado (small portion)',c:80},
+ {id:'ugu',g:'Fruit & Veg',n:'Ugu/pumpkin leaves',c:20},
+ {id:'spinach',g:'Fruit & Veg',n:'Spinach',c:23},
+ {id:'bitterleaf',g:'Fruit & Veg',n:'Bitterleaf',c:30},
+ {id:'ewedu',g:'Fruit & Veg',n:'Ewedu',c:35},
+ {id:'cabbage',g:'Fruit & Veg',n:'Cabbage',c:25},
+ {id:'green_beans',g:'Fruit & Veg',n:'Green beans',c:31},
+ {id:'tomato',g:'Fruit & Veg',n:'Tomato',c:18},
+ {id:'skimmed_milk',g:'Drinks',n:'Skimmed milk (Marvel/Dano Slim)',c:80},
+ {id:'lipton_tea',g:'Drinks',n:'Lipton tea (no sugar)',c:2},
+ {id:'zobo',g:'Drinks',n:'Zobo (no sugar)',c:30},
+ {id:'green_tea',g:'Drinks',n:'Green tea',c:2},
+ {id:'water',g:'Drinks',n:'Water',c:0},
+ {id:'soft_drink',g:'Avoid',n:'Soft drink',c:140,avoid:true},
+ {id:'honey',g:'Avoid',n:'Honey',c:64,avoid:true},
+ {id:'red_meat',g:'Avoid',n:'Red meat',c:250,avoid:true},
+ {id:'ponmo',g:'Avoid',n:'Ponmo',c:120,avoid:true},
+ {id:'fried_food',g:'Avoid',n:'Fried food',c:300,avoid:true},
+ {id:'margarine',g:'Avoid',n:'Margarine',c:100,avoid:true},
+ {id:'sugar',g:'Avoid',n:'Sugar',c:16,avoid:true},
+ {id:'alcohol',g:'Avoid',n:'Alcohol',c:150,avoid:true}
+];
+const groups=['Plantain & Carbs','Soups & Sauces','Protein','Fruit & Veg','Drinks','Avoid'];
+let logs=JSON.parse(localStorage.getItem('logs')||'{}');
+let target=parseInt(localStorage.getItem('target')||'1800');
+let activeTab=groups[0];
+let selectedDate=new Date().toISOString().slice(0,10);
+function key(d){return 'd_'+d}
+function getLog(d){return logs[key(d)]||{}}
+function saveLog(d,o){logs[key(d)]=o;localStorage.setItem('logs',JSON.stringify(logs))}
+function saveTarget(){localStorage.setItem('target',target)}
+function show(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(p).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));event.target.classList.add('active')}
+function renderTabs(){const t=document.getElementById('tabs');t.innerHTML='';groups.forEach(g=>{const b=document.createElement('button');b.className='tab'+(g===activeTab?' active':'');b.textContent=g;b.onclick=()=>{activeTab=g;renderTabs();renderFoods()};t.appendChild(b)})}
+function renderFoods(){const el=document.getElementById('foodlist');el.innerHTML='';const l=getLog(selectedDate);foods.filter(f=>f.g===activeTab).forEach(f=>{const cnt=l[f.id]||0;const div=document.createElement('div');div.className='food'+(f.avoid?' avoid':'');div.innerHTML=`<div><div class="name">${f.n}</div><div class="cal">${f.c} kcal/serving</div></div><div class="ctrl"><button onclick="dec('${f.id}')">-</button><span class="count">${cnt}</span><button onclick="inc('${f.id}')">+</button></div>`;el.appendChild(div)});updateStats()}
+function inc(id){const l=getLog(selectedDate);l[id]=(l[id]||0)+1;saveLog(selectedDate,l);renderFoods()}
+function dec(id){const l=getLog(selectedDate);if(l[id]>0){l[id]--;saveLog(selectedDate,l);renderFoods()}}
+function updateStats(){const l=getLog(selectedDate);let total=0,avoidCal=0;foods.forEach(f=>{const c=(l[f.id]||0)*f.c;total+=c;if(f.avoid)avoidCal+=c});document.getElementById('totalCal').textContent=total;const tgt=target||1800;let score=0;const ratio=total/tgt;if(ratio<=1)score+=Math.round(ratio*70);else score+=Math.max(0,70-Math.round((ratio-1)*70));const avoidRatio=total>0?avoidCal/total:0;score+=Math.round((1-avoidRatio)*30);score=Math.max(0,Math.min(100,score));const sc=document.getElementById('score');sc.textContent=score;sc.className='val score '+(score>=70?'green':score>=40?'amber':'red');document.getElementById('calBar').style.width=Math.min(100,(total/tgt*100))+'%';renderHist()}
+function renderHist(){const h=document.getElementById('hist');h.innerHTML='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toISOString().slice(0,10);const l=getLog(ds);let total=0,avoid=0;foods.forEach(f=>{const c=(l[f.id]||0)*f.c;total+=c;if(f.avoid)avoid+=c});const tgt=target||1800;let score=0;const ratio=total/tgt;if(ratio<=1)score+=Math.round(ratio*70);else score+=Math.max(0,70-Math.round((ratio-1)*70));const ar=total>0?avoid/total:0;score+=Math.round((1-ar)*30);score=Math.max(0,Math.min(100,score));const b=document.createElement('div');b.className='b';b.style.height=(score||4)+'px';b.innerHTML=`<span>${ds.slice(5)}<br>${score}</span>`;h.appendChild(b)}}
+document.getElementById('target').value=target;
+document.getElementById('target').onchange=(e)=>{target=parseInt(e.target.value)||1800;saveTarget();updateStats()};
+document.getElementById('datepick').value=selectedDate;
+document.getElementById('datepick').onchange=(e)=>{selectedDate=e.target.value;renderFoods()};
+renderTabs();renderFoods();
+</script>
+</body>
+</html>
